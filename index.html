@@ -495,7 +495,8 @@
         <div class="nav-links">
             <a href="#collection" class="interactive">Collection</a>
             <a
-                href="https://github.com/icalf-web/ALFR-DS/raw/refs/heads/main/catalog.html?download=1"
+                href="https://raw.githubusercontent.com/icalf-web/ALFR-DS/main/catalog.html"
+                id="catalogDownload"
                 class="catalog-download interactive"
                 download="catalog.html"
                 target="_blank"
@@ -706,5 +707,25 @@
 
     </script>
 
+<script>
+    // Fetch the file and save it, so the browser downloads it instead of opening it
+    document.getElementById('catalogDownload').addEventListener('click', async function (e) {
+        e.preventDefault();
+        try {
+            const res = await fetch(this.href);
+            if (!res.ok) throw new Error(res.status);
+            const blob = new Blob([await res.blob()], { type: 'application/octet-stream' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'catalog.html';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        } catch (err) {
+            window.location.href = this.href;
+        }
+    });
+</script>
 </body>
 </html>
